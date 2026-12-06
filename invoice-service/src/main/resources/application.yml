@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: invoice-service
+
+  # Local MySQL from docker/compose.yml (host port 3307).
+  # Env vars override the defaults, e.g. DB_PASSWORD=... in other environments.
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/invoice_db}
+    username: ${DB_USERNAME:invoice_user}
+    password: ${DB_PASSWORD:invoice_pass}
+
+  jpa:
+    open-in-view: false        # no lazy loading during view rendering; transactions end in the service layer
+    hibernate:
+      ddl-auto: validate       # Hibernate only checks the schema; Flyway owns all changes
+    properties:
+      hibernate:
+        format_sql: true       # pretty-print SQL in logs
+
+  flyway:
+    enabled: true              # runs migrations from classpath:db/migration on startup
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG                          # log every SQL statement

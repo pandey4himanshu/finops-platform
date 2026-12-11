@@ -94,8 +94,31 @@ public class Invoice {
     }
 
     public void addLineItem(InvoiceLineItem item) {
+        if (status != InvoiceStatus.DRAFT) {
+            throw new IllegalStateException("Line items can only be added to a DRAFT invoice");
+        }
         lineItems.add(item);
         item.setInvoice(this);
         totalAmount = totalAmount.add(item.getLineTotal());
+    }
+
+    public void submit() {
+        if (lineItems.isEmpty()) {
+            throw new IllegalStateException("Cannot submit an invoice without line items");
+        }
+        transitionTo(InvoiceStatus.SUBMITTED);
+    }
+
+    public void approve() { transitionTo(InvoiceStatus.APPROVED); }
+
+    public void reject() { transitionTo(InvoiceStatus.REJECTED); }
+
+    public void markPaid() { transitionTo(InvoiceStatus.PAID); }
+
+    private void transitionTo(InvoiceStatus target) {
+        if (!status.canTransitionTo(target)) {
+            throw new InvalidStateTransitionException(status, target);
+        }
+        this.status = target;
     }
 }

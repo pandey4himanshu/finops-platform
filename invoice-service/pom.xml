@@ -149,6 +149,29 @@
 					</execution>
 				</executions>
 			</plugin>
+			<plugin>
+				<!-- Code coverage: `./mvnw verify` writes target/site/jacoco/index.html -->
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.16</version>
+				<executions>
+					<execution>
+						<!-- attaches the JaCoCo agent to the test JVM (sets the argLine property for Surefire) -->
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<!-- turns target/jacoco.exec into an HTML/XML/CSV report -->
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 

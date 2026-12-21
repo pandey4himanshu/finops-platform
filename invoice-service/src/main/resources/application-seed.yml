@@ -1,0 +1,15 @@
+# Profile "seed": bulk-load test data, then exit.
+# Run:  ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed
+spring:
+  datasource:
+    # rewriteBatchedStatements=true lets MySQL Connector/J turn a JDBC batch of single-row INSERTs
+    # into multi-row INSERT ... VALUES (...),(...),...  Without it, a "batch" is still one round-trip per row.
+    url: ${SEED_DB_URL:jdbc:mysql://localhost:3307/invoice_db?rewriteBatchedStatements=true}
+
+  main:
+    web-application-type: none   # no Tomcat: the app seeds and exits (and doesn't clash with an app on 8080)
+
+seed:
+  vendors: 20000
+  invoices: 1000000
+  random-seed: 42

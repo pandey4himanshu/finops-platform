@@ -2,14 +2,18 @@ package com.finops.invoice_service.api;
 
 import com.finops.invoice_service.api.dto.CreateInvoiceRequest;
 import com.finops.invoice_service.api.dto.InvoiceResponse;
+import com.finops.invoice_service.api.dto.InvoiceSummaryResponse;
 import com.finops.invoice_service.api.dto.LineItemResponse;
 import com.finops.invoice_service.domain.InvalidStateTransitionException;
 import com.finops.invoice_service.domain.InvoiceStatus;
+import com.finops.invoice_service.service.InvoiceSearchService;
 import com.finops.invoice_service.service.InvoiceService;
 import com.finops.invoice_service.service.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,6 +34,7 @@ class InvoiceControllerTest {
 
     @Autowired MockMvc mockMvc;
     @MockitoBean InvoiceService invoiceService;
+    @MockitoBean InvoiceSearchService invoiceSearchService;
 
     private static final String VALID_BODY = """
             {
@@ -115,5 +120,32 @@ class InvoiceControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value("Cannot move invoice from DRAFT to APPROVED"));
+    }
+
+    @Test
+    void searchPassesFiltersAndReturnsPage() throws Exception {
+        InvoiceSummaryResponse row = new InvoiceSummaryResponse(7L, "INV-7", "Acme", InvoiceStatus.SUBMITTED,
+                new BigDecimal("200.0000"), LocalDate.of(2026, 12, 20), 2);
+        when(invoiceSearchService.search(1L, InvoiceStatus.SUBMITTED,
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), 0, 50))
+                .thenReturn(new PageImpl<>(List.of(row), PageRequest.of(0, 50), 1));
+
+        mockMvc.perform(get("/api/v1/invoices")
+                        .param("vendorId", "1")
+                        .param("status", "SUBMITTED")
+                        .param("dueFrom", "2026-12-01")
+                        .param("dueTo", "2026-12-31"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].invoiceNumber").value("INV-7"))
+                .andExpect(jsonPath("$.content[0].vendorName").value("Acme"))
+                .andExpect(jsonPath("$.content[0].dueDate").value("2026-12-20"))
+                .andExpect(jsonPath("$.content[0].lineItemCount").value(2))
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.page.size").value(50));
+
+        // page and size defaults (0 and 50) are applied when not sent
+        verify(invoiceSearchService).search(1L, InvoiceStatus.SUBMITTED,
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), 0, 50);
     }
 }

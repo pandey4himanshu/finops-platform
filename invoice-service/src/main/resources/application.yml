@@ -17,8 +17,17 @@ spring:
       hibernate:
         format_sql: true       # pretty-print SQL in logs
 
+        show-sql: false
+
   flyway:
     enabled: true              # runs migrations from classpath:db/migration on startup
+
+  data:
+    web:
+      pageable:
+        # Page<T> responses as {"content":[...], "page":{size, number, totalElements, totalPages}}:
+        # a stable JSON shape instead of Spring's internal PageImpl fields.
+        serialization-mode: via-dto
 
 logging:
   level:

@@ -1,0 +1,1 @@
+CREATE INDEX idx_invoice_status_due_date ON invoice (status, due_date);

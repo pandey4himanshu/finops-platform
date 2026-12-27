@@ -11,13 +11,15 @@ spring:
 
   jpa:
     open-in-view: false        # no lazy loading during view rendering; transactions end in the service layer
+    #show-sql: true             # print SQL to the console
     hibernate:
       ddl-auto: validate       # Hibernate only checks the schema; Flyway owns all changes
     properties:
       hibernate:
         format_sql: true       # pretty-print SQL in logs
+        default_batch_fetch_size: 100   # load vendors and line items in batches of up to 100 ids
 
-        show-sql: false
+
 
   flyway:
     enabled: true              # runs migrations from classpath:db/migration on startup
